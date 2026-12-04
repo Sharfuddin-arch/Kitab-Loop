@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142820">
+<title>Kitab Loop — Every book finds its next reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--forest:#203b32;--deep:#142820;--sage:#a7b49b;--cream:#f4efe5;--paper:#fffdf8;--coffee:#a66e48;--ink:#25352d;--muted:#69756c;--line:#e7dfd1;--shadow:0 18px 50px #17291d16}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+a{text-decoration:none;color:inherit}button,input,select,textarea{font:inherit}
+button{cursor:pointer}.wrap{width:min(1160px,90%);margin:auto}
+.eyebrow{color:var(--coffee);font-size:.74rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+section{padding:100px 0;background-color:rgba(244,239,229,.76);backdrop-filter:blur(1px)}.section-head{text-align:center;max-width:700px;margin:0 auto 44px}
+.section-head h2{font:600 clamp(2.1rem,4vw,3.35rem)/1.12 'Playfair Display',serif;color:var(--forest);margin:12px 0}
+.section-head p{color:var(--muted);line-height:1.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 23px;border-radius:999px;background:var(--forest);color:white;font-weight:700;border:1px solid var(--forest);transition:transform .3s,background .3s,box-shadow .3s}
+.btn:hover{background:var(--coffee);border-color:var(--coffee);transform:translateY(-4px);box-shadow:0 12px 24px #14282028}
+.btn.light{background:var(--cream);border-color:var(--cream);color:var(--forest)}
+/* A real, normal-opacity video stays fixed behind every section */
+.site-background-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1;pointer-events:none;background:#142820}
+.page-video-shade{display:none}
+body{background:transparent;isolation:isolate}
+/* Replace this path with your own transparent PNG/SVG logo */
+.brand-logo-image{display:block;width:46px;height:46px;flex:0 0 46px;object-fit:contain;border-radius:8px}
+.brand-logo-placeholder{display:none}
+.brand-mark{flex:0 0 44px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--forest);color:var(--cream);box-shadow:0 6px 16px #14282028;transition:transform .35s, border-radius .35s}
+.brand:hover .brand-mark{transform:rotate(-8deg) scale(1.08);border-radius:50%}
+.brand-mark svg{width:31px;height:31px;fill:none;stroke:#f4efe5;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.scroll-progress{position:fixed;z-index:150;top:0;left:0;width:0;height:3px;background:linear-gradient(90deg,#a66e48,#d7b18d,#203b32);box-shadow:0 0 12px #a66e4880}
+/* Header */
+header{position:fixed;z-index:100;inset:0 0 auto;background:#f4efe5eF;backdrop-filter:blur(16px);border-bottom:1px solid #203b3212;transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 30px #14282012}
+.nav{height:78px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.45rem 'Playfair Display',serif;color:var(--forest)}
+.brand-mark{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--forest);color:var(--cream);font-size:1.1rem}
+.brand span{color:var(--coffee)}
+nav{display:flex;align-items:center;gap:27px}
+nav a{font-size:.9rem;font-weight:700;color:#43544a;position:relative}
+nav a:after{content:"";position:absolute;left:0;bottom:-7px;width:0;height:2px;background:var(--coffee);transition:width .25s}
+nav a:hover:after,nav a.active:after{width:100%}
+.nav-cta{padding:10px 17px;border-radius:30px;background:var(--forest);color:white}
+.nav-cta:after{display:none}
+.menu-toggle{display:none;border:0;background:none;color:var(--forest);font-size:1.4rem}
+/* Hero */
+.hero{min-height:760px;height:100vh;max-height:960px;position:relative;display:flex;align-items:center;color:white;overflow:hidden;background:linear-gradient(90deg,rgba(20,40,32,.55),rgba(20,40,32,.22))}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,40,32,.48) 0%,rgba(20,40,32,.20) 58%,rgba(20,40,32,.08) 100%)}
+.hero-content{position:relative;z-index:2;padding-top:70px;max-width:760px}
+.hero .eyebrow{color:#dfb891}
+.hero h1{font:600 clamp(3.1rem,7vw,6rem)/1.02 'Playfair Display',serif;margin:20px 0;letter-spacing:-.035em}
+.hero h1 em{color:#dfb891;font-style:normal}
+.hero p{max-width:600px;color:#e2e8df;font-size:1.08rem;line-height:1.85;margin-bottom:30px}
+.hero-actions{display:flex;gap:13px;flex-wrap:wrap}
+.hero-note{margin-top:48px;color:#d4ded3;font-size:.85rem}
+.hero-note i{color:#dfb891;margin-right:8px}
+.hero-orbit{position:absolute;z-index:2;right:8%;top:23%;width:300px;height:390px;animation:float 6s ease-in-out infinite}
+.hero-book{position:absolute;inset:35px 30px;background:linear-gradient(145deg,#b98259,#70452f);border:7px solid #e6c49c;box-shadow:25px 30px 65px #0007;transform:rotate(9deg);border-radius:5px 13px 13px 5px;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px}
+.hero-book:before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:#f3d9b7aa}
+.hero-book span{font:600 2.5rem/1.15 'Playfair Display',serif;color:#fff4df;text-shadow:0 3px 8px #0003}
+.hero-book small{display:block;font:600 .7rem 'DM Sans',sans-serif;letter-spacing:.2em;margin-top:16px}
+.floating-note{position:absolute;z-index:3;background:#fffdf0;color:var(--forest);padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:.83rem;font-weight:700}
+.note-one{right:1%;top:18%;animation:float 5s ease-in-out infinite}
+.note-two{right:19%;bottom:18%;animation:float 5.8s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-17px) rotate(2deg)}}
+/* Marquee */
+.marquee{background:var(--forest);padding:25px 0;overflow:hidden;color:#f8f1e5}
+.marquee-track{display:flex;width:max-content;animation:marquee 34s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-group{display:flex;align-items:center;gap:32px;padding-right:32px;white-space:nowrap;font:500 1rem 'Playfair Display',serif}
+.marquee-group img{width:52.5px;height:67.5px;object-fit:cover;border-radius:5px;box-shadow:0 4px 12px #0004}
+@keyframes marquee{to{transform:translateX(-50%)}}
+/* Intro */
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}
+.intro-image{height:450px;border-radius:8px 100px 8px 8px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.intro-image img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.intro-image:hover img{transform:scale(1.06)}
+.intro-copy h2{font:600 clamp(2.1rem,4vw,3.4rem)/1.12 'Playfair Display',serif;color:var(--forest);margin:13px 0 20px}
+.intro-copy p{color:var(--muted);line-height:1.9;margin-bottom:18px}
+.stats{display:flex;gap:32px;margin-top:28px;flex-wrap:wrap}
+.stat strong{display:block;font:600 1.7rem 'Playfair Display',serif;color:var(--coffee)}
+.stat span{font-size:.8rem;color:var(--muted)}
+/* Categories */
+.categories{background:#fffdf8df}
+.category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.category{border:1px solid var(--line);background:var(--cream);padding:22px 12px;border-radius:10px;text-align:center;transition:.3s;cursor:pointer}
+.category:hover,.category.selected{transform:translateY(-7px);background:var(--forest);color:white;box-shadow:var(--shadow)}
+.category i{font-size:1.45rem;color:var(--coffee);margin-bottom:12px}
+.category:hover i,.category.selected i{color:#e4bd98}
+.category strong{display:block;font:600 1.1rem 'Playfair Display',serif}
+.category small{display:block;margin-top:6px;opacity:.75;font-size:.75rem}
+/* Cards */
+.actions{background:#fffdf8df;padding-top:20px}
+.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.action-card{background:var(--cream);padding:0 0 30px;border:1px solid var(--line);border-radius:9px;transition:.35s;position:relative;overflow:hidden}
+.action-card-image{display:block;width:100%;height:220px;object-fit:cover;object-position:center;transition:transform .65s ease}
+.action-card:hover .action-card-image{transform:scale(1.055)}
+.action-card-content{position:relative;z-index:1;padding:25px 30px 0}
+.action-card .action-icon{margin-bottom:18px}
+.action-card:before{content:"";position:absolute;inset:auto -40px -70px auto;width:150px;height:150px;border-radius:50%;background:#a7b49b33;transition:transform .4s}
+.action-card:hover{transform:translateY(-9px);box-shadow:var(--shadow);border-color:#c9b69c}
+.action-card:hover:before{transform:scale(1.7)}
+.action-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:#e6e5d9;color:var(--forest);font-size:1.3rem;margin-bottom:25px}
+.action-card h3{font:600 1.65rem 'Playfair Display',serif;color:var(--forest);margin-bottom:10px}
+.action-card p{color:var(--muted);line-height:1.7;min-height:78px;margin-bottom:20px}
+.text-link{color:var(--coffee);font-weight:700;position:relative;z-index:1}
+.text-link i{margin-left:7px;transition:.2s}.text-link:hover i{transform:translateX(5px)}
+/* Shop */
+.shop{background:#eae6d9d9}
+.shop-tools{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:26px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);padding:0 15px;border-radius:30px;min-width:min(100%,340px)}
+.search-box input{border:0;outline:0;background:transparent;padding:13px 0;width:100%;color:var(--ink)}
+.filter-select{padding:13px 16px;border:1px solid var(--line);border-radius:30px;background:var(--paper);color:var(--ink)}
+.book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.book-card{background:var(--paper);border-radius:8px;overflow:hidden;box-shadow:0 8px 25px #17291d0c;transition:transform .35s,box-shadow .35s;position:relative}
+.book-card:hover{transform:translateY(-8px) rotate(.3deg);box-shadow:var(--shadow)}
+.book-cover{height:250px;background:#d9d4c6;overflow:hidden;position:relative}
+.book-cover img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.book-card:hover .book-cover img{transform:scale(1.08)}
+.book-tag{position:absolute;top:12px;left:12px;background:#fffdf0eF;color:var(--forest);padding:6px 10px;border-radius:20px;font-size:.68rem;font-weight:700}
+.book-info{padding:18px}
+.book-info small{color:var(--coffee);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.66rem}
+.book-info h3{font:600 1.15rem 'Playfair Display',serif;color:var(--forest);margin:8px 0;min-height:44px}
+.book-info p{font-size:.82rem;color:var(--muted);margin-bottom:13px}
+.book-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:700;color:var(--forest);font-size:.92rem}
+.mini-btn{border:1px solid var(--line);background:transparent;border-radius:50px;padding:8px 12px;color:var(--forest);font-weight:700;font-size:.78rem;transition:.25s}
+.mini-btn:hover{background:var(--forest);color:white}
+.empty-state{display:none;text-align:center;padding:40px;color:var(--muted);grid-column:1/-1}
+/* Writers & reviews */
+.writers{background:#fffdf8df}
+.writer-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.writer-panel{padding:30px;background:var(--cream);border:1px solid var(--line);border-radius:10px}
+.writer-panel h3{font:600 1.7rem 'Playfair Display',serif;color:var(--forest);margin:10px 0}
+.writer-panel p{color:var(--muted);line-height:1.7;margin-bottom:18px}
+.writer-list{display:flex;flex-wrap:wrap;gap:9px}
+.writer-chip{padding:9px 13px;border-radius:30px;background:var(--paper);color:var(--forest);font-size:.84rem;font-weight:700}
+.quote{padding:18px 0;border-top:1px solid var(--line)}
+.quote p{font:italic 1.1rem/1.6 'Playfair Display',serif;color:var(--forest);margin:0 0 8px}
+.quote small{color:var(--coffee);font-weight:700}
+/* Services/banner/contact */
+.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.service{padding:27px 22px;border-top:3px solid var(--sage);background:var(--paper);box-shadow:0 8px 24px #17291d08;transition:transform .3s}
+.service:hover{transform:translateY(-7px)}
+.service i{font-size:1.4rem;color:var(--coffee);margin-bottom:20px}
+.service h3{font:600 1.3rem 'Playfair Display',serif;color:var(--forest);margin-bottom:9px}
+.service p{font-size:.9rem;line-height:1.7;color:var(--muted)}
+.banner{padding:100px 0;background:var(--forest);color:white;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.banner:before{z-index:-1;background:#14282088;border:0;border-radius:0;inset:0;width:auto;height:auto;top:0;left:0}
+.banner:after{z-index:-1}
+.banner:before,.banner:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff18;border-radius:50%;top:-130px;left:8%}
+.banner:after{left:auto;right:8%;top:auto;bottom:-180px;width:340px;height:340px}
+.banner h2{font:600 clamp(2rem,4vw,3.3rem) 'Playfair Display',serif;margin:10px auto 15px;max-width:760px}
+.banner p{color:#d7e0d5;margin-bottom:25px}
+.contact{background:#fffdf8df}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.contact-panel{padding:34px;background:var(--cream);border:1px solid var(--line);border-radius:8px}
+.contact-panel h3{font:600 1.7rem 'Playfair Display',serif;color:var(--forest);margin-bottom:20px}
+.contact-form input,.contact-form textarea,.story-form input,.story-form textarea,.story-form select{width:100%;padding:14px 15px;margin-bottom:13px;border:1px solid #ded6c8;background:#fffdf8;border-radius:5px;color:var(--ink);outline:none}
+.contact-form textarea,.story-form textarea{min-height:120px;resize:vertical}
+.contact-form input:focus,.contact-form textarea:focus,.story-form input:focus,.story-form textarea:focus{border-color:var(--coffee)}
+.contact-detail{display:flex;gap:14px;align-items:flex-start;margin:19px 0;color:var(--muted);line-height:1.6}
+.contact-detail i{color:var(--coffee);width:20px;margin-top:4px}
+.contact-detail strong{display:block;color:var(--forest)}
+.map{grid-column:1/-1;height:300px;border:0;border-radius:8px;width:100%;filter:grayscale(.25) sepia(.12)}
+footer{background:var(--deep);color:#dce4d9;padding:35px 0;text-align:center}
+footer .brand{justify-content:center;color:white;margin-bottom:12px}
+footer p{font-size:.85rem;color:#b8c5b7}
+footer .social{display:flex;justify-content:center;gap:18px;margin:18px}
+/* Interactive panels */
+.interaction{display:none;background:#fffdf8;border:1px solid var(--line);padding:28px;border-radius:8px;margin-top:28px;box-shadow:var(--shadow);animation:panelIn .4s ease both}
+.interaction.active{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.interaction h3{font:600 1.6rem 'Playfair Display',serif;color:var(--forest);margin-bottom:8px}
+.interaction p{color:var(--muted);margin-bottom:18px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.interaction input,.interaction select{width:100%;padding:12px;border:1px solid var(--line);border-radius:5px;background:white;margin-bottom:12px}
+.interaction input[type=file]{padding:10px}
+.preview{display:flex;gap:12px;align-items:center;margin:6px 0 15px;color:var(--muted);font-size:.85rem}
+.preview img{width:65px;height:80px;object-fit:cover;border-radius:4px;display:none}
+/* Reveal on scroll */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal.delay-1{transition-delay:.12s}.reveal.delay-2{transition-delay:.24s}.reveal.delay-3{transition-delay:.36s}
+/* Extra motion: soft card lift, gentle image drift, animated underline and page entrance */
+.action-card,.service,.book-card,.writer-panel,.contact-panel{transform-style:preserve-3d;will-change:transform}
+.action-icon{transition:transform .45s cubic-bezier(.2,.8,.2,1),background .35s}
+.action-card:hover .action-icon{transform:translateY(-5px) rotate(-9deg) scale(1.08);background:#d8dfd1}
+.service i{transition:transform .35s}
+.service:hover i{transform:translateY(-4px) rotate(-10deg) scale(1.18)}
+.book-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,#ffffff55 48%,transparent 68%);transform:translateX(-130%);transition:transform .8s}
+.book-card:hover .book-cover:after{transform:translateX(130%)}
+.btn:active,.mini-btn:active{transform:scale(.96)}
+.hero-content{animation:heroEnter 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroEnter{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+.marquee-group img{transition:transform .3s}
+.marquee-group span:hover img{transform:rotate(-7deg) scale(1.12)}
+@media(max-width:950px){.hero-orbit{right:1%;transform:scale(.8)}.book-grid{grid-template-columns:repeat(2,1fr)}.service-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.site-background-video{object-position:center}.page-video-shade{display:none}.action-card-image{height:190px}.nav{height:68px}nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--cream);padding:20px 5%;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}nav.open{display:flex}.menu-toggle{display:block}.hero{min-height:720px;height:92vh}.hero h1{font-size:3.25rem}.hero-orbit,.floating-note{display:none}.intro-grid,.contact-grid,.writer-grid{grid-template-columns:1fr}.intro-image{height:300px;order:2}.action-grid{grid-template-columns:1fr}.action-card p{min-height:0}.map{grid-column:auto}section{padding:75px 0}.stats{gap:20px}.contact-panel{padding:24px}}
+@media(max-width:460px){.brand{font-size:1.22rem}.brand-logo-image{width:40px;height:40px;flex-basis:40px}.brand-mark{width:39px;height:39px;flex-basis:39px}.hero{min-height:680px}.hero-content{padding-top:85px}.section-head{margin-bottom:32px}.book-grid,.service-grid{grid-template-columns:1fr}.action-card-image{height:180px}.book-cover{height:290px}.form-row{grid-template-columns:1fr}.hero h1{font-size:2.8rem}.hero-actions .btn{width:100%}.category-grid{grid-template-columns:repeat(2,1fr)}.shop-tools>*{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* === CLEAR FULL-PAGE VIDEO + TRANSPARENT GLASS CONTENT === */
+html, body { min-height:100%; background:transparent !important; }
+body { position:relative; isolation:isolate; color:#f8f4eb; }
+.site-background-video {
+  position:fixed; inset:0; width:100vw; height:100vh; height:100dvh;
+  object-fit:cover; object-position:center; z-index:-2;
+  opacity:1 !important; filter:none !important; pointer-events:none;
+}
+/* Every page section lets the moving footage show through. */
+main, section, #about, .categories, .actions, .shop, .writers, .contact {
+  background:transparent !important; background-color:transparent !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+/* Keep the navigation readable without hiding the video. */
+header { background:rgba(12,29,22,.58) !important; border-bottom:1px solid rgba(255,255,255,.18); backdrop-filter:blur(8px); }
+.brand, nav a, .menu-toggle { color:#fff8ec !important; }
+.brand span { color:#e6b88f !important; }
+nav a:after { background:#e6b88f; }
+.nav-cta { background:rgba(255,255,255,.16) !important; border:1px solid rgba(255,255,255,.32); }
+/* Glass cards are translucent: the video remains visible through the entire card. */
+.section-head h2, .intro-copy h2, .action-card h3, .writer-panel h3,
+.service h3, .contact-panel h3, .book-info h3 { color:#fff8ec !important; text-shadow:0 2px 12px rgba(0,0,0,.48); }
+.section-head p, .intro-copy p, .stat span, .action-card p, .writer-panel p,
+.service p, .contact-detail, .book-info p, .book-info small { color:#f0eadf !important; text-shadow:0 1px 8px rgba(0,0,0,.55); }
+.eyebrow, .stat strong, .service i, .contact-detail i { color:#f0c49c !important; }
+.category, .action-card, .book-card, .writer-panel, .service, .contact-panel,
+.interaction, .search-box, .filter-select {
+  background:rgba(12,30,23,.42) !important;
+  color:#fff8ec !important;
+  border:1px solid rgba(255,255,255,.28) !important;
+  box-shadow:0 12px 34px rgba(0,0,0,.16);
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+}
+.category { color:#fff8ec !important; }
+.category:hover,.category.selected { background:rgba(20,54,40,.68) !important; }
+.category small, .category strong { color:inherit; }
+.action-card-content { background:transparent !important; }
+.book-cover { background:rgba(255,255,255,.08); }
+.book-info { background:transparent !important; }
+.price { color:#f5d1ad !important; }
+.mini-btn { color:#fff8ec !important; border-color:rgba(255,255,255,.38); }
+.mini-btn:hover { background:rgba(255,255,255,.18); }
+.writer-chip { background:rgba(255,255,255,.14) !important; color:#fff8ec !important; }
+.quote { border-color:rgba(255,255,255,.24); }
+.quote p, .quote small { color:#fff8ec !important; }
+.contact-form input,.contact-form textarea,.story-form input,.story-form textarea,
+.story-form select,.interaction input,.interaction select {
+  background:rgba(255,255,255,.9) !important; color:#25352d !important;
+}
+.search-box input { color:#fff8ec !important; }
+.search-box input::placeholder { color:#e4ded3; }
+.filter-select { color:#fff8ec !important; }
+.filter-select option { color:#25352d; }
+.banner { background:transparent !important; }
+.banner:before { background:rgba(8,22,16,.32) !important; }
+footer { background:rgba(8,22,16,.72) !important; }
+.marquee { background:rgba(20,40,32,.72) !important; backdrop-filter:blur(3px); }
+@media(max-width:700px) {
+  nav { background:rgba(12,29,22,.94) !important; }
+  nav a { color:#fff8ec !important; }
+  .site-background-video { object-position:center center; }
+  .action-card,.book-card,.writer-panel,.service,.contact-panel { backdrop-filter:blur(2px); }
+}
+
+</style>
+</head>
+<body>
+<!-- FULL-PAGE BACKGROUND VIDEO: replace the source path with your own MP4 -->
+<video class="site-background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <source src="videos/bg1.mp4" type="video/mp4">
+</video>
+<div class="scroll-progress" id="scrollProgress"></div>
+<header id="siteHeader">
+  <div class="wrap nav">
+    <a class="brand" href="#home"><img class="brand-logo-image" src="images/logo.png" alt="Kitab Loop logo">Kitab <span>Loop</span></a>
+    <nav id="mainNav">
+      <a href="#home">Home</a><a href="#about">About</a><a href="#genres">Genres</a><a href="#shop">Bookshop</a><a href="#writers">Writers & Reviews</a><a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+  </div>
+</header>
+<main>
+<section class="hero" id="home">
+  <div class="wrap hero-content">
+    <div class="eyebrow">A world of stories, on one loop</div>
+    <h1>Fall into a story.<br><em>Stay for the feeling.</em></h1>
+    <p>From page-turning thrillers to Urdu classics and swoon-worthy romance — discover your next obsession, share your own writing, and keep the love of books going.</p>
+    <div class="hero-actions"><a class="btn light" href="#shop">Explore the bookshop <i class="fas fa-arrow-right"></i></a><a class="btn" href="#writers">Share your story</a></div>
+    <div class="hero-note"><i class="fas fa-infinity"></i> Read • Review • Write • Repeat</div>
+  </div>
+  <div class="hero-orbit"><div class="hero-book"><span>KITAB<br>LOOP<small>YOUR NEXT CHAPTER STARTS HERE</small></span></div></div>
+  <div class="floating-note note-one"><i class="fa-solid fa-heart"></i> Stories connect us</div>
+  <div class="floating-note note-two"><i class="fa-solid fa-bookmark"></i> Your next favourite awaits</div>
+</section>
+
+<div class="marquee"><div class="marquee-track">
+  <div class="marquee-group">
+    <span><img src="images/thriller books.jfif" alt="">Thrillers that keep you guessing</span>
+    <span><img src="images/romcom books.jfif" alt="">Romance worth rereading</span>
+    <span><img src="images/urdu books.jfif" alt="">Urdu stories close to the heart</span>
+    <span><img src="images/sci fi books.jfif" alt="">Worlds beyond imagination</span>
+    <span><img src="images/horror books.jfif" alt="">A little beautiful fear</span>
+  </div>
+  <div class="marquee-group" aria-hidden="true">
+    <span><img src="images/thriller books.jfif" alt="">Thrillers that keep you guessing</span>
+    <span><img src="images/romcom books.jfif" alt="">Romance worth rereading</span>
+    <span><img src="images/urdu books.jfif" alt="">Urdu stories close to the heart</span>
+    <span><img src="images/sci fi books.jfif" alt="">Worlds beyond imagination</span>
+    <span><img src="images/horror books.jfif" alt="">A little beautiful fear</span>
+  </div>
+</div></div>
+
+<section id="about">
+  <div class="wrap intro-grid">
+    <div class="intro-image reveal"><img src="images/book reading.jpg" alt="Warm cosy book reading space"></div>
+    <div class="intro-copy reveal delay-1">
+      <div class="eyebrow">Welcome to Kitab Loop</div>
+      <h2>For every mood, there's a book.</h2>
+      <p>Kitab Loop is a cosy online reading community for English and Urdu readers. Find stories by genre, discover books from local sellers, and explore reviews before choosing your next read.</p>
+      <p>And the loop doesn't end when you close the last page. Exchange a finished book, donate it, list it for sale, or publish your own story for other readers to enjoy.</p>
+      <div class="stats"><div class="stat"><strong>7+</strong><span>Book genres</span></div><div class="stat"><strong>2</strong><span>Reading languages</span></div><div class="stat"><strong>∞</strong><span>Stories to explore</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="categories" id="genres">
+  <div class="wrap">
+    <div class="section-head reveal"><div class="eyebrow">Choose your mood</div><h2>What are we reading today?</h2><p>Tap a genre to filter the book shelf and find the kind of story you're craving.</p></div>
+    <div class="category-grid">
+      <button class="category selected" data-filter="all"><i class="fa-solid fa-layer-group"></i><strong>All books</strong><small>Explore everything</small></button>
+      <button class="category" data-filter="thriller"><i class="fa-solid fa-magnifying-glass"></i><strong>Thriller</strong><small>Twists & secrets</small></button>
+      <button class="category" data-filter="dark-romance"><i class="fa-solid fa-moon"></i><strong>Dark romance</strong><small>Intense stories</small></button>
+      <button class="category" data-filter="romcom"><i class="fa-solid fa-heart"></i><strong>Rom-com</strong><small>Love & laughter</small></button>
+      <button class="category" data-filter="horror"><i class="fa-solid fa-ghost"></i><strong>Horror</strong><small>Chills & thrills</small></button>
+      <button class="category" data-filter="sci-fi"><i class="fa-solid fa-shuttle-space"></i><strong>Sci-fi</strong><small>Other worlds</small></button>
+      <button class="category" data-filter="urdu"><i class="fa-solid fa-feather-pointed"></i><strong>Urdu novels</strong><small>Urdu adab</small></button>
+      <button class="category" data-filter="digest"><i class="fa-solid fa-book-open"></i><strong>Digest</strong><small>Short reads</small></button>
+      <button class="category" data-filter="fantasy"><i class="fa-solid fa-wand-magic-sparkles"></i><strong>Fantasy</strong><small>Magic & wonder</small></button>
+      <button class="category" data-filter="all"><i class="fa-solid fa-gift"></i><strong>Reader picks</strong><small>Community favourites</small></button>
+    </div>
+  </div>
+</section>
+
+<section class="actions" id="ways">
+  <div class="wrap">
+    <div class="section-head reveal"><div class="eyebrow">Keep the loop going</div><h2>Books have more than one life.</h2><p>Buy a new read, exchange a finished favourite, or pass a book along to another reader.</p></div>
+    <div class="action-grid">
+      <article class="action-card reveal"><img class="action-card-image" src="images/exchange books.jpg" alt="Books ready to exchange"><div class="action-card-content"><div class="action-icon"><i class="fas fa-arrows-rotate"></i></div><h3>Exchange a book</h3><p>Trade a book you've finished for another reader's next favourite.</p><a class="text-link" href="#exchange" data-panel="exchange">Start an exchange <i class="fas fa-arrow-right"></i></a></div></article>
+      <article class="action-card reveal delay-1"><img class="action-card-image" src="images/buy books.jpg" alt="A stack of books for sale"><div class="action-card-content"><div class="action-icon"><i class="fas fa-book-open"></i></div><h3>Buy a book</h3><p>Explore English books, Urdu novels and local seller collections.</p><a class="text-link" href="#shop">Browse the shelf <i class="fas fa-arrow-right"></i></a></div></article>
+      <article class="action-card reveal delay-2"><img class="action-card-image" src="images/sell books.jpg" alt="Books being passed to a new reader"><div class="action-card-content"><div class="action-icon"><i class="fas fa-hand-holding-heart"></i></div><h3>Sell or donate</h3><p>Upload book pictures, add its condition, and choose a price or donation.</p><a class="text-link" href="#sell" data-panel="sell">List your book <i class="fas fa-arrow-right"></i></a></div></article>
+    </div>
+    <div class="interaction" id="exchange"><h3>Request a book exchange</h3><p>Tell us which book you have and what you'd like to read next.</p><form class="demo-form"><div class="form-row"><input required placeholder="Book I have"><input required placeholder="Book I want"></div><div class="form-row"><input required placeholder="Your name"><input type="email" required placeholder="Your email"></div><button class="btn">Send exchange request</button></form></div>
+    <div class="interaction" id="sell"><h3>List a book for sale or donation</h3><p>English book price guide: Rs. 650–750. Urdu book price guide: Rs. 1,000–2,000. Set your final price based on condition.</p><form class="demo-form" id="listingForm"><div class="form-row"><input required placeholder="Book title"><input required placeholder="Author"></div><div class="form-row"><select required><option value="">Choose language</option><option>English</option><option>Urdu</option></select><select required><option value="">Sale or donation?</option><option>For sale</option><option>Free donation</option></select></div><div class="form-row"><input placeholder="Price in PKR"><input placeholder="Condition (new, good, used...)"></div><label class="eyebrow" for="bookPhotos">Upload book photos</label><input id="bookPhotos" type="file" accept="image/*" multiple required><div class="preview" id="photoPreview"><img id="previewImage" alt="Book photo preview"><span>No photo selected yet</span></div><button class="btn" type="submit">Preview my listing</button></form></div>
+  </div>
+</section>
+
+<section class="shop" id="shop">
+  <div class="wrap">
+    <div class="section-head reveal"><div class="eyebrow">The Kitab Loop bookshop</div><h2>Find your next obsession.</h2><p>Browse the titles you shared, sorted by genre. Search by title or filter by category.</p></div>
+    <div class="shop-tools reveal"><label class="search-box"><i class="fas fa-search"></i><input id="bookSearch" type="search" placeholder="Search books or authors..."></label><select class="filter-select" id="genreSelect"><option value="all">All genres</option><option value="thriller">Thriller</option><option value="dark-romance">Dark romance</option><option value="romcom">Rom-com</option><option value="sci-fi">Sci-fi</option><option value="urdu">Urdu books</option></select></div>
+    <div class="book-grid" id="bookGrid">
+      <article class="book-card reveal" data-genre="thriller" data-title="The Silent Patient" data-author="Alex Michaelides"><div class="book-cover"><img src="pictures/silent-patient.jpg" alt="The Silent Patient book cover"><span class="book-tag">Thriller</span></div><div class="book-info"><small>English · Mystery</small><h3>The Silent Patient</h3><p>Alex Michaelides</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="The Silent Patient">Details</button></div></div></article>
+      <article class="book-card reveal delay-1" data-genre="thriller" data-title="Gone Girl" data-author="Gillian Flynn"><div class="book-cover"><img src="pictures/gone-girl.jpg" alt="Gone Girl book cover"><span class="book-tag">Thriller</span></div><div class="book-info"><small>English · Suspense</small><h3>Gone Girl</h3><p>Gillian Flynn</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Gone Girl">Details</button></div></div></article>
+      <article class="book-card reveal delay-2" data-genre="thriller" data-title="The Purge" data-author="A Good Girl's Guide to Murder series"><div class="book-cover"><img src="pictures/purdge.jpg" alt="The Purge book cover"><span class="book-tag">Thriller</span></div><div class="book-info"><small>English · Mystery</small><h3>The Purge</h3><p>Thriller pick</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="The Purge">Details</button></div></div></article>
+      <article class="book-card reveal" data-genre="thriller" data-title="A Good Girl's Guide to Murder" data-author="Holly Jackson"><div class="book-cover"><img src="pictures/good-girls-guide.jpg" alt="A Good Girl's Guide to Murder cover"><span class="book-tag">Thriller</span></div><div class="book-info"><small>English · Crime</small><h3>A Good Girl's Guide to Murder</h3><p>Holly Jackson</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="A Good Girl's Guide to Murder">Details</button></div></div></article>
+      <article class="book-card reveal delay-1" data-genre="dark-romance" data-title="Haunting Adeline" data-author="H. D. Carlton"><div class="book-cover"><img src="pictures/haunting-adeline.jpg" alt="Haunting Adeline cover"><span class="book-tag">Dark romance</span></div><div class="book-info"><small>English · Dark romance</small><h3>Haunting Adeline</h3><p>H. D. Carlton</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Haunting Adeline">Details</button></div></div></article>
+      <article class="book-card reveal delay-2" data-genre="dark-romance" data-title="God of Malice" data-author="Rina Kent"><div class="book-cover"><img src="pictures/god-of-malice.jpg" alt="God of Malice cover"><span class="book-tag">Dark romance</span></div><div class="book-info"><small>English · Dark romance</small><h3>God of Malice</h3><p>Rina Kent</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="God of Malice">Details</button></div></div></article>
+      <article class="book-card reveal" data-genre="dark-romance" data-title="Hooked" data-author="Emily McIntire"><div class="book-cover"><img src="pictures/hooked.jpg" alt="Hooked cover"><span class="book-tag">Dark romance</span></div><div class="book-info"><small>English · Dark romance</small><h3>Hooked</h3><p>Emily McIntire</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Hooked">Details</button></div></div></article>
+      <article class="book-card reveal delay-1" data-genre="romcom" data-title="The Love Hypothesis" data-author="Ali Hazelwood"><div class="book-cover"><img src="pictures/love-hypothesis.jpg" alt="The Love Hypothesis cover"><span class="book-tag">Rom-com</span></div><div class="book-info"><small>English · Romance</small><h3>The Love Hypothesis</h3><p>Ali Hazelwood</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="The Love Hypothesis">Details</button></div></div></article>
+      <article class="book-card reveal delay-2" data-genre="romcom" data-title="Better Than the Movies" data-author="Lynn Painter"><div class="book-cover"><img src="pictures/better-than-movies.jpg" alt="Better Than the Movies cover"><span class="book-tag">Rom-com</span></div><div class="book-info"><small>English · Romance</small><h3>Better Than the Movies</h3><p>Lynn Painter</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Better Than the Movies">Details</button></div></div></article>
+      <article class="book-card reveal" data-genre="romcom" data-title="Book Lovers" data-author="Emily Henry"><div class="book-cover"><img src="pictures/book-lovers.jpg" alt="Book Lovers cover"><span class="book-tag">Rom-com</span></div><div class="book-info"><small>English · Romance</small><h3>Book Lovers</h3><p>Emily Henry</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Book Lovers">Details</button></div></div></article>
+      <article class="book-card reveal delay-1" data-genre="sci-fi" data-title="Dune" data-author="Frank Herbert"><div class="book-cover"><img src="pictures/dune.jpg" alt="Dune cover"><span class="book-tag">Sci-fi</span></div><div class="book-info"><small>English · Science fiction</small><h3>Dune</h3><p>Frank Herbert</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Dune">Details</button></div></div></article>
+      <article class="book-card reveal delay-2" data-genre="sci-fi" data-title="Exoplanet" data-author="Add author"><div class="book-cover"><img src="pictures/exoplanet.jpg" alt="Exoplanet book cover"><span class="book-tag">Sci-fi</span></div><div class="book-info"><small>English · Science fiction</small><h3>Exoplanet</h3><p>Author details to be added</p><div class="book-bottom"><span class="price">Rs. 650–750</span><button class="mini-btn buy-btn" data-book="Exoplanet">Details</button></div></div></article>
+      <article class="book-card reveal" data-genre="urdu" data-title="Peer-e-Kamil" data-author="Umera Ahmed"><div class="book-cover"><img src="pictures/peer-e-kamil.jpg" alt="Peer-e-Kamil cover"><span class="book-tag">Urdu novel</span></div><div class="book-info"><small>Urdu · Novel</small><h3>Peer-e-Kamil</h3><p>Umera Ahmed</p><div class="book-bottom"><span class="price">Rs. 1,000–2,000</span><button class="mini-btn buy-btn" data-book="Peer-e-Kamil">Details</button></div></div></article>
+      <article class="book-card reveal delay-1" data-genre="urdu" data-title="Jannat Kay Pattay" data-author="Nimra Ahmed"><div class="book-cover"><img src="pictures/jannat-kay-pattay.jpg" alt="Jannat Kay Pattay cover"><span class="book-tag">Urdu novel</span></div><div class="book-info"><small>Urdu · Novel</small><h3>Jannat Kay Pattay</h3><p>Nimra Ahmed</p><div class="book-bottom"><span class="price">Rs. 1,000–2,000</span><button class="mini-btn buy-btn" data-book="Jannat Kay Pattay">Details</button></div></div></article>
+      <article class="book-card reveal delay-2" data-genre="urdu" data-title="Namal" data-author="Nimra Ahmed"><div class="book-cover"><img src="pictures/namal.jpg" alt="Namal cover"><span class="book-tag">Urdu novel</span></div><div class="book-info"><small>Urdu · Novel</small><h3>Namal</h3><p>Nimra Ahmed</p><div class="book-bottom"><span class="price">Rs. 1,000–2,000</span><button class="mini-btn buy-btn" data-book="Namal">Details</button></div></div></article>
+      <article class="book-card reveal" data-genre="urdu" data-title="Sung-e-Mah" data-author="Author details to add"><div class="book-cover"><img src="pictures/sung-sametlo.jpg" alt="Urdu book cover"><span class="book-tag">Urdu novel</span></div><div class="book-info"><small>Urdu · Novel</small><h3>Sung-e-Mah</h3><p>Author details to be added</p><div class="book-bottom"><span class="price">Rs. 1,000–2,000</span><button class="mini-btn buy-btn" data-book="Sung-e-Mah">Details</button></div></div></article>
+      <article class="book-card reveal delay-1" data-genre="urdu" data-title="Hoor-e-Yaram" data-author="Areej Shah"><div class="book-cover"><img src="pictures/hoor-e-yaram.jpg" alt="Hoor-e-Yaram cover"><span class="book-tag">Urdu novel</span></div><div class="book-info"><small>Urdu · Novel</small><h3>Hoor-e-Yaram</h3><p>Areej Shah</p><div class="book-bottom"><span class="price">Rs. 1,000–2,000</span><button class="mini-btn buy-btn" data-book="Hoor-e-Yaram">Details</button></div></div></article>
+      <article class="book-card reveal delay-2" data-genre="urdu" data-title="Aab-e-Hayat" data-author="Umera Ahmed"><div class="book-cover"><img src="pictures/aab-e-hayat.jpg" alt="Aab-e-Hayat cover"><span class="book-tag">Urdu novel</span></div><div class="book-info"><small>Urdu · Novel</small><h3>Aab-e-Hayat</h3><p>Umera Ahmed</p><div class="book-bottom"><span class="price">Rs. 1,000–2,000</span><button class="mini-btn buy-btn" data-book="Aab-e-Hayat">Details</button></div></div></article>
+    </div>
+    <p class="empty-state" id="emptyState">No books found. Try another search or genre.</p>
+  </div>
+</section>
+
+<section class="writers" id="writers">
+  <div class="wrap">
+    <div class="section-head reveal"><div class="eyebrow">Readers, writers & word lovers</div><h2>Stories don't stop at the last page.</h2><p>Discover reader reviews, celebrate authors you love, or share a story of your own with the Kitab Loop community.</p></div>
+    <div class="writer-grid">
+      <div class="writer-panel reveal">
+        <div class="eyebrow">The writer's corner</div><h3>Your story deserves readers.</h3>
+        <p>Inspired by online story communities, this space is for aspiring writers to share a title, genre and story excerpt. This demo previews your writing locally in the browser.</p>
+        <form class="story-form" id="storyForm"><input required placeholder="Story title"><input required placeholder="Pen name"><select required><option value="">Choose your genre</option><option>Thriller</option><option>Romance</option><option>Horror</option><option>Fantasy</option><option>Urdu fiction</option><option>Other</option></select><textarea required placeholder="Write a short story introduction or excerpt..."></textarea><button class="btn" type="submit">Preview my story <i class="fas fa-feather"></i></button></form>
+        <div id="storyPreview" class="quote" hidden></div>
+      </div>
+      <div class="writer-panel reveal delay-1">
+        <div class="eyebrow">Authors readers adore</div><h3>Favourite voices, unforgettable worlds.</h3>
+        <p>Explore the writers you mentioned and discover what other readers are saying about their work.</p>
+        <div class="writer-list"><span class="writer-chip">Umera Ahmed</span><span class="writer-chip">Colleen Hoover</span><span class="writer-chip">Ana Huang</span><span class="writer-chip">Holly Jackson</span><span class="writer-chip">Ali Hazelwood</span><span class="writer-chip">Emily Henry</span></div>
+        <div class="quote"><p>“A story can stay with you long after you've turned the final page.”</p><small>Kitab Loop reader community</small></div>
+        <div class="quote"><p>Reviews, ratings and reader recommendations will live here.</p><small>Community reviews section</small></div>
+        <a class="btn" href="#shop">Explore reader picks</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head reveal"><div class="eyebrow">A little something for every reader</div><h2>More ways to be part of the loop.</h2></div>
+    <div class="service-grid">
+      <article class="service reveal"><i class="fas fa-store"></i><h3>Local bookshops</h3><p>Give independent sellers a space to showcase their collections.</p></article>
+      <article class="service reveal delay-1"><i class="fas fa-camera"></i><h3>Photo listings</h3><p>Upload real book photos so readers can see the book's condition.</p></article>
+      <article class="service reveal delay-2"><i class="fas fa-star"></i><h3>Reviews & ratings</h3><p>Share honest opinions and help someone choose their next read.</p></article>
+      <article class="service reveal delay-3"><i class="fas fa-gift"></i><h3>Donate & exchange</h3><p>Pass a finished book to someone who is waiting to read it.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="banner"><img class="banner-image" src="images/hero section.jpg" alt="" aria-hidden="true"><div class="wrap reveal"><div class="eyebrow" style="color:#dfb891">Turn the page, keep the loop alive</div><h2>Your next favourite book is one click away.</h2><p>Read it. Love it. Review it. Pass it on.</p><a class="btn light" href="#shop">Find your next book <i class="fas fa-arrow-right"></i></a></div></div>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="section-head reveal"><div class="eyebrow">Say hello</div><h2>Let's talk books.</h2><p>Questions, seller enquiries or story ideas? We'd love to hear from you.</p></div>
+    <div class="contact-grid">
+      <div class="contact-panel reveal"><h3>Send us a message</h3><form class="contact-form" id="contactForm"><input required placeholder="Your name"><input type="email" required placeholder="Email address"><textarea required placeholder="How can we help?"></textarea><button class="btn" type="submit">Send message <i class="fas fa-paper-plane"></i></button></form></div>
+      <div class="contact-panel reveal delay-1"><h3>Find our little corner</h3><div class="contact-detail"><i class="fas fa-envelope"></i><div><strong>Email</strong>hello@kitabloop.example</div></div><div class="contact-detail"><i class="fas fa-phone"></i><div><strong>Phone</strong>+92 300 0000000</div></div><div class="contact-detail"><i class="fas fa-location-dot"></i><div><strong>Address</strong>Add your business address, Karachi, Pakistan</div></div><div class="contact-detail"><i class="fas fa-clock"></i><div><strong>Opening hours</strong>Monday – Saturday · 10 AM – 6 PM</div></div></div>
+      <iframe class="map" title="Map location" loading="lazy" src="https://www.google.com/maps?q=Karachi%2C%20Pakistan&output=embed"></iframe>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><img class="brand-logo-image" src="pictures/kitab-loop-logo.png" alt="Kitab Loop logo">Kitab <span>Loop</span></a><div class="social"><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a></div><p>© 2026 Kitab Loop. Every book finds its next reader.</p></div></footer>
+
+<script>
+// Scroll progress indicator and current section navigation state
+const progressBar=document.getElementById('scrollProgress');
+const navLinks=[...document.querySelectorAll('#mainNav a')];
+function updateScrollUI(){
+  const maxScroll=document.documentElement.scrollHeight-window.innerHeight;
+  progressBar.style.width=(maxScroll>0?(window.scrollY/maxScroll)*100:0)+'%';
+  let current='home';
+  document.querySelectorAll('main section[id]').forEach(section=>{if(window.scrollY>=section.offsetTop-150)current=section.id;});
+  navLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+current));
+}
+window.addEventListener('scroll',updateScrollUI,{passive:true});updateScrollUI();
+
+// Keep the background video playing when browsers pause it temporarily.
+const backgroundVideo=document.querySelector('.site-background-video');
+if(backgroundVideo){backgroundVideo.loop=true;backgroundVideo.muted=true;backgroundVideo.playsInline=true;backgroundVideo.addEventListener('ended',()=>{backgroundVideo.currentTime=0;backgroundVideo.play().catch(()=>{});});const tryBackgroundPlay=()=>backgroundVideo.play().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)tryBackgroundPlay();});tryBackgroundPlay();}
+
+// Sticky header + mobile menu
+const header=document.getElementById('siteHeader');
+const menuToggle=document.getElementById('menuToggle');
+const mainNav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>header.classList.toggle('scrolled',window.scrollY>20),{passive:true});
+menuToggle.addEventListener('click',()=>mainNav.classList.toggle('open'));
+mainNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mainNav.classList.remove('open')));
+
+// Smooth reveal animations as sections enter the viewport
+const revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target);}
+  });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+// Open the exchange and sell panels
+document.querySelectorAll('[data-panel]').forEach(link=>{
+  link.addEventListener('click',event=>{
+    event.preventDefault();
+    const panel=document.getElementById(link.dataset.panel);
+    panel.classList.toggle('active');
+    panel.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+});
+
+// Genre buttons and shop dropdown filter
+let activeGenre='all';
+const cards=[...document.querySelectorAll('.book-card')];
+const searchInput=document.getElementById('bookSearch');
+const genreSelect=document.getElementById('genreSelect');
+const emptyState=document.getElementById('emptyState');
+function filterBooks(){
+  const term=(searchInput.value||'').trim().toLowerCase();
+  let shown=0;
+  cards.forEach(card=>{
+    const matchesGenre=activeGenre==='all'||card.dataset.genre===activeGenre;
+    const matchesText=(card.dataset.title+' '+card.dataset.author).toLowerCase().includes(term);
+    const show=matchesGenre&&matchesText;
+    card.style.display=show?'':'none';
+    if(show)shown++;
+  });
+  emptyState.style.display=shown?'none':'block';
+}
+document.querySelectorAll('.category[data-filter]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.category').forEach(b=>b.classList.remove('selected'));
+    button.classList.add('selected');
+    activeGenre=button.dataset.filter;
+    genreSelect.value=activeGenre==='dark-romance'||activeGenre==='romcom'||activeGenre==='sci-fi'||activeGenre==='urdu'?'all':activeGenre;
+    filterBooks();
+    document.getElementById('shop').scrollIntoView({behavior:'smooth'});
+  });
+});
+searchInput.addEventListener('input',filterBooks);
+genreSelect.addEventListener('change',()=>{activeGenre=genreSelect.value;document.querySelectorAll('.category').forEach(b=>b.classList.toggle('selected',b.dataset.filter===activeGenre));filterBooks();});
+
+// Book detail demo
+document.querySelectorAll('.buy-btn').forEach(button=>button.addEventListener('click',()=>{
+  alert(button.dataset.book+'\\n\\nThis is a catalogue preview. Add seller details, stock and checkout integration to enable real purchases.');
+}));
+
+// Image upload preview
+const photoInput=document.getElementById('bookPhotos');
+if(photoInput)photoInput.addEventListener('change',()=>{
+  const file=photoInput.files[0],img=document.getElementById('previewImage'),caption=document.querySelector('#photoPreview span');
+  if(file){img.src=URL.createObjectURL(file);img.style.display='block';caption.textContent=photoInput.files.length+' photo(s) selected';}
+});
+
+// Static demo forms: no information is transmitted or stored
+document.querySelectorAll('.demo-form').forEach(form=>form.addEventListener('submit',event=>{
+  event.preventDefault();
+  alert('Thank you! This is a front-end demo. Connect a database or backend to save this request.');
+  form.reset();
+  const img=document.getElementById('previewImage');
+  if(img){img.style.display='none';document.querySelector('#photoPreview span').textContent='No photo selected yet';}
+}));
+document.getElementById('contactForm').addEventListener('submit',event=>{
+  event.preventDefault();alert('Thanks for reaching out! Connect an email service or backend to receive messages.');event.target.reset();
+});
+
+// Story writer local preview
+document.getElementById('storyForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const fields=event.target.querySelectorAll('input,select,textarea');
+  const preview=document.getElementById('storyPreview');
+  preview.hidden=false;
+  preview.innerHTML='<p></p><small></small>';
+  preview.querySelector('p').textContent=fields[0].value+' — “'+fields[3].value.slice(0,220)+(fields[3].value.length>220?'…':'')+'”';
+  preview.querySelector('small').textContent='By '+fields[1].value+' · '+fields[2].value;
+  preview.scrollIntoView({behavior:'smooth',block:'center'});
+  event.target.reset();
+});
+</script>
+</body>
+</html>
